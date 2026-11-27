@@ -1,30 +1,27 @@
-"""Mockup do Módulo de Recomendação de Produtos do Origem (docs/design.md, seções 4 e 5.1)."""
+"""Mockup do Módulo de Recomendação de Produtos do Origem (docs/design.md, seções 4 e 5.1).
 
-import json
+O serviço não abre o catálogo: os dados chegam só pelas funções de acesso_dados.py.
+"""
+
 import math
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Literal
 
 import bentoml
 
-CATALOGO = Path(__file__).parent / "dados" / "catalogo.json"
-
-
-def buscar_peca(pecas, peca_id):
-    for peca in pecas:
-        if peca["peca_id"] == peca_id:
-            return peca
-    return None
+from acesso_dados import CatalogoIndisponivel, buscar_peca, listar_pecas_disponiveis
 
 
 def calcular_popularidades(pecas):
+    """Popularidade de 0 a 1 de cada peça, comparada com a mais procurada entre as recebidas."""
     brutos = {}
     for peca in pecas:
         brutos[peca["peca_id"]] = 5 * peca["vendas_janela"] + peca["visualizacoes_janela"]
 
-    maior_bruto = max(brutos.values())
+    maior_bruto = max(brutos.values(), default=0)
+    if maior_bruto == 0:
+        return {peca_id: 0.0 for peca_id in brutos}
 
     popularidades = {}
     for peca_id, bruto in brutos.items():
@@ -63,14 +60,16 @@ class RecomendadorOrigem:
         if limite < 1:
             raise bentoml.exceptions.InvalidArgument("limite deve ser maior ou igual a 1")
 
-        pecas = json.loads(CATALOGO.read_text(encoding="utf-8"))["pecas"]
-        referencia = buscar_peca(pecas, peca_referencia_id)
+        try:
+            referencia = buscar_peca(peca_referencia_id) if peca_referencia_id else None
+            pecas = listar_pecas_disponiveis()
+        except CatalogoIndisponivel:
+            raise bentoml.exceptions.ServiceUnavailable("catálogo indisponível") from None
+
         popularidades = calcular_popularidades(pecas)
 
         candidatas = []
         for peca in pecas:
-            if peca["estoque"] == 0 or not peca["publicada"]:
-                continue
             if peca["peca_id"] == peca_referencia_id:
                 continue
 
