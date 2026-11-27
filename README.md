@@ -99,8 +99,6 @@ uv run bentoml serve service:RecomendadorOrigem
 
 Espere a mensagem `Service RecomendadorOrigem initialized`. O serviço fica disponível em `http://localhost:3000` enquanto o terminal estiver aberto (para parar: `Ctrl + C`).
 
-Se aparecer o erro `uv trampoline failed to canonicalize script path`, use `uv run python -m bentoml serve service:RecomendadorOrigem`, que faz a mesma coisa.
-
 Abrindo `http://localhost:3000` no navegador, aparece a documentação interativa (Swagger), onde também dá para testar o endpoint pelo botão **Try it out**.
 
 ## 2. Dicionário de dados
@@ -255,14 +253,14 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/v1/recomendacoes -Cont
 
 ### Linhas no log
 
-As três chamadas geram estas 5 linhas em `logs/uso_dados.jsonl` (a `data_hora` muda):
+Estas são as 5 linhas que vêm em `logs/uso_dados.jsonl`. Nas suas chamadas, só a `data_hora` muda:
 
 ```json
-{"data_hora": "2026-11-27T13:49:36-03:00", "funcao": "listar_pecas_disponiveis", "chamador": "POST /v1/recomendacoes", "parametros": {}, "registros": 12, "ids": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14"], "status": "sucesso"}
-{"data_hora": "2026-11-27T13:49:38-03:00", "funcao": "buscar_peca", "chamador": "POST /v1/recomendacoes", "parametros": {"peca_id": "p-04"}, "registros": 1, "ids": ["p-04"], "status": "sucesso"}
-{"data_hora": "2026-11-27T13:49:38-03:00", "funcao": "listar_pecas_disponiveis", "chamador": "POST /v1/recomendacoes", "parametros": {}, "registros": 12, "ids": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14"], "status": "sucesso"}
-{"data_hora": "2026-11-27T13:49:40-03:00", "funcao": "buscar_peca", "chamador": "POST /v1/recomendacoes", "parametros": {"peca_id": "p-99"}, "registros": 0, "ids": [], "status": "erro", "detalhe": "peca_nao_encontrada"}
-{"data_hora": "2026-11-27T13:49:40-03:00", "funcao": "listar_pecas_disponiveis", "chamador": "POST /v1/recomendacoes", "parametros": {}, "registros": 12, "ids": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14"], "status": "sucesso"}
+{"data_hora": "2026-11-27T14:43:08-03:00", "funcao": "listar_pecas_disponiveis", "chamador": "POST /v1/recomendacoes", "parametros": {}, "registros": 12, "ids": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14"], "status": "sucesso"}
+{"data_hora": "2026-11-27T14:44:39-03:00", "funcao": "buscar_peca", "chamador": "POST /v1/recomendacoes", "parametros": {"peca_id": "p-04"}, "registros": 1, "ids": ["p-04"], "status": "sucesso"}
+{"data_hora": "2026-11-27T14:44:39-03:00", "funcao": "listar_pecas_disponiveis", "chamador": "POST /v1/recomendacoes", "parametros": {}, "registros": 12, "ids": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14"], "status": "sucesso"}
+{"data_hora": "2026-11-27T14:45:39-03:00", "funcao": "buscar_peca", "chamador": "POST /v1/recomendacoes", "parametros": {"peca_id": "p-99"}, "registros": 0, "ids": [], "status": "erro", "detalhe": "peca_nao_encontrada"}
+{"data_hora": "2026-11-27T14:45:39-03:00", "funcao": "listar_pecas_disponiveis", "chamador": "POST /v1/recomendacoes", "parametros": {}, "registros": 12, "ids": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14"], "status": "sucesso"}
 ```
 
 Três linhas que mostram o módulo usando os dados:
