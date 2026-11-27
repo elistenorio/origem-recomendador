@@ -10,7 +10,7 @@ from typing import Literal
 
 import bentoml
 
-from acesso_dados import CatalogoIndisponivel, buscar_peca, listar_pecas_disponiveis
+from acesso_dados import buscar_peca, listar_pecas_disponiveis
 
 
 def calcular_popularidades(pecas):
@@ -60,12 +60,8 @@ class RecomendadorOrigem:
         if limite < 1:
             raise bentoml.exceptions.InvalidArgument("limite deve ser maior ou igual a 1")
 
-        try:
-            referencia = buscar_peca(peca_referencia_id) if peca_referencia_id else None
-            pecas = listar_pecas_disponiveis()
-        except CatalogoIndisponivel:
-            raise bentoml.exceptions.ServiceUnavailable("catálogo indisponível") from None
-
+        referencia = buscar_peca(peca_referencia_id, chamador="POST /v1/recomendacoes") if peca_referencia_id else None
+        pecas = listar_pecas_disponiveis(chamador="POST /v1/recomendacoes")
         popularidades = calcular_popularidades(pecas)
 
         candidatas = []
